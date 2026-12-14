@@ -1,0 +1,13 @@
+{
+  "folha": {"camada": "runtime", "assunto": "Tabelas do banco", "tipo": "er", "parcial": false, "fora": []},
+  "nos": [
+    {"id": "orders", "rotulo": "orders", "fronteira": "tabela", "status": "observado",
+     "evidencias": [{"arquivo": "db/migrations/001_init.sql", "linha": 2, "trecho": "CREATE TABLE orders ("}]},
+    {"id": "order_items", "rotulo": "order_items", "fronteira": "tabela", "status": "observado",
+     "evidencias": [{"arquivo": "db/migrations/001_init.sql", "linha": 7, "trecho": "CREATE TABLE order_items ("}]}
+  ],
+  "setas": [
+    {"id": "fk_order_items_orders", "de": "order_items", "para": "orders", "rotulo": "order_id", "status": "observado",
+     "evidencias": [{"arquivo": "db/migrations/001_init.sql", "linha": 9, "trecho": "REFERENCES orders (id)"}]}
+  ]
+}

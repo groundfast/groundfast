@@ -1,0 +1,219 @@
+{
+  "folhas": [
+    {
+      "folha": {
+        "camada": "assembly",
+        "assunto": "Módulos: pacotes do workspace e o worker",
+        "tipo": "flowchart",
+        "parcial": false,
+        "fora": []
+      },
+      "nos": [
+        {
+          "id": "shared",
+          "rotulo": "@orders/shared",
+          "fronteira": "modulo",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": "packages/shared/package.json",
+              "linha": 2,
+              "trecho": "\"name\": \"@orders/shared\""
+            }
+          ]
+        },
+        {
+          "id": "api",
+          "rotulo": "@orders/api",
+          "fronteira": "modulo",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": "packages/api/package.json",
+              "linha": 2,
+              "trecho": "\"name\": \"@orders/api\""
+            }
+          ]
+        },
+        {
+          "id": "worker",
+          "rotulo": "Worker (serviço do Compose)",
+          "fronteira": "modulo",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": "docker-compose.yml",
+              "linha": 6,
+              "trecho": "worker:"
+            }
+          ]
+        }
+      ],
+      "setas": [
+        {
+          "id": "api_shared",
+          "de": "api",
+          "para": "shared",
+          "rotulo": "importa",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": "packages/api/src/server.ts",
+              "linha": 3,
+              "trecho": "from \"@orders/shared\""
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "folha": {
+        "camada": "assembly",
+        "assunto": "Build e deploy: do commit à produção",
+        "tipo": "flowchart",
+        "parcial": false,
+        "fora": []
+      },
+      "nos": [
+        {
+          "id": "push",
+          "rotulo": "Push em main",
+          "fronteira": "etapa",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": ".github/workflows/deploy.yml",
+              "linha": 4,
+              "trecho": "branches: [main]"
+            }
+          ]
+        },
+        {
+          "id": "job",
+          "rotulo": "Job deploy do CI",
+          "fronteira": "etapa",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": ".github/workflows/deploy.yml",
+              "linha": 6,
+              "trecho": "deploy:"
+            }
+          ]
+        },
+        {
+          "id": "dockerfile",
+          "rotulo": "Dockerfile da API",
+          "fronteira": "etapa",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": "Dockerfile",
+              "linha": 1,
+              "trecho": "FROM oven/bun:1"
+            }
+          ]
+        },
+        {
+          "id": "build",
+          "rotulo": "docker build",
+          "fronteira": "etapa",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": ".github/workflows/deploy.yml",
+              "linha": 10,
+              "trecho": "docker build -t orders-api ."
+            }
+          ]
+        },
+        {
+          "id": "registry",
+          "rotulo": "Imagem orders-api",
+          "fronteira": "destino",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": ".github/workflows/deploy.yml",
+              "linha": 11,
+              "trecho": "docker push orders-api"
+            }
+          ]
+        },
+        {
+          "id": "producao",
+          "rotulo": "Produção",
+          "fronteira": "destino",
+          "status": "inferido",
+          "evidencias": []
+        }
+      ],
+      "setas": [
+        {
+          "id": "push_job",
+          "de": "push",
+          "para": "job",
+          "rotulo": "dispara",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": ".github/workflows/deploy.yml",
+              "linha": 3,
+              "trecho": "push:"
+            }
+          ]
+        },
+        {
+          "id": "job_build",
+          "de": "job",
+          "para": "build",
+          "rotulo": "roda",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": ".github/workflows/deploy.yml",
+              "linha": 10,
+              "trecho": "docker build -t orders-api ."
+            }
+          ]
+        },
+        {
+          "id": "dockerfile_build",
+          "de": "dockerfile",
+          "para": "build",
+          "rotulo": "descreve a imagem",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": ".github/workflows/deploy.yml",
+              "linha": 10,
+              "trecho": "docker build"
+            }
+          ]
+        },
+        {
+          "id": "build_registry",
+          "de": "build",
+          "para": "registry",
+          "rotulo": "publica",
+          "status": "observado",
+          "evidencias": [
+            {
+              "arquivo": ".github/workflows/deploy.yml",
+              "linha": 11,
+              "trecho": "docker push orders-api"
+            }
+          ]
+        },
+        {
+          "id": "registry_producao",
+          "de": "registry",
+          "para": "producao",
+          "rotulo": "implanta",
+          "status": "inferido",
+          "evidencias": []
+        }
+      ]
+    }
+  ]
+}

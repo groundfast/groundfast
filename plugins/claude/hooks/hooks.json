@@ -1,0 +1,30 @@
+{
+  "description": "Recusa fim de resposta com pergunta escrita no texto (toda pergunta ao usuário vai pela AskUserQuestion) e gh pr create de 3+ arquivos sem o diagrama do /pr nem a linha diagrama: pulado: <motivo>",
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/hooks/ask-gate.sh",
+            "args": [],
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "Bash|Monitor",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "${CLAUDE_PLUGIN_ROOT}/scripts/pr-diagram-gate.sh",
+            "args": [],
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

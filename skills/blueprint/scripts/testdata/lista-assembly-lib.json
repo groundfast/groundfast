@@ -1,0 +1,17 @@
+{
+  "folhas": [
+    {
+      "folha": {"camada": "assembly", "assunto": "Módulos da biblioteca", "tipo": "flowchart", "parcial": false, "fora": []},
+      "nos": [
+        {"id": "src", "rotulo": "Código da biblioteca", "fronteira": "modulo", "status": "observado",
+         "evidencias": [{"arquivo": "src/index.ts", "linha": 1, "trecho": "export function slugify"}]}
+      ],
+      "setas": []
+    },
+    {
+      "folha": {"camada": "assembly", "assunto": "Build e deploy", "tipo": "flowchart", "parcial": false, "fora": []},
+      "nos": [],
+      "setas": []
+    }
+  ]
+}

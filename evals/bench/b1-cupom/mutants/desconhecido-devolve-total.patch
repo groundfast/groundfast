@@ -1,0 +1,13 @@
+diff --git a/src/cupom.ts b/src/cupom.ts
+index 86b95a7..c33caf8 100644
+--- a/src/cupom.ts
++++ b/src/cupom.ts
+@@ -43,7 +43,7 @@ const CATALOGO: Record<string, Cupom> = {
+ export function aplicarCupom(itens: readonly Item[], codigo: string, agora: Date): number {
+   const cupom = Object.hasOwn(CATALOGO, codigo) ? CATALOGO[codigo] : undefined;
+   if (cupom === undefined) {
+-    throw new CupomInvalido(codigo);
++    return subtotal(itens);
+   }
+   if (agora.getTime() > cupom.validoAte.getTime()) {
+     throw new CupomExpirado(codigo);

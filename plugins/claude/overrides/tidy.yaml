@@ -1,0 +1,1 @@
+allowed-tools: Read, Edit, AskUserQuestion, Bash(${CLAUDE_SKILL_DIR}/scripts/orphans.sh:*), Bash(git worktree remove:*), Bash(git branch -D:*), Bash(${CLAUDE_SKILL_DIR}/scripts/drop-stash.sh:*)

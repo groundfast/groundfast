@@ -1,0 +1,12 @@
+# Skills do Matt Pocock, pinadas na tag v1.2.3. Nada daqui é vendorizado: o
+# fetch-arms.sh baixa o sha para evals/arms/.cache/matt (gitignored).
+name: matt
+kind: git
+repo: https://github.com/mattpocock/skills
+sha: 6acc160e4e0cd062dbbbd7a1b26ae92855edf07e
+plugin:
+  name: mattpocock-skills
+  version: 1.2.3
+license: MIT
+# `implement` tem disable-model-invocation: só o slash no início do prompt a aciona.
+invoke: "/mattpocock-skills:implement"

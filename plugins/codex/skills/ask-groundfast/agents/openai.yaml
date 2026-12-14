@@ -1,0 +1,5 @@
+interface:
+  display_name: ask-groundfast
+  short_description: Índice do kit Groundfast — recomenda o próximo slash e para.
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,5 @@
+{
+  "description": "Toolkit de engenharia da Groundfast: índice ask-groundfast, pipeline de issues, scaffold Rust/Bun, PR, babysit, drain, release, wrap e discovery.",
+  "name": "groundfast",
+  "version": "0.11.0"
+}

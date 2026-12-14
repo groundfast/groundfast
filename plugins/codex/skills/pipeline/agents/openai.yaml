@@ -1,0 +1,5 @@
+interface:
+  display_name: pipeline
+  short_description: Processa um prefixo de issues GitHub em ciclos seguros — reclama, implementa, abre um PR e cuida até uma parada observável, sem mergear.
+policy:
+  allow_implicit_invocation: false

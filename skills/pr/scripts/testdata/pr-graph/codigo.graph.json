@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "0.2.0",
+  "kind": "graph",
+  "title": "Permalinks do código por componente",
+  "summary": "Fixture da seção Código por componente: faixa de linhas, nó removido, label com HTML e path com espaço.",
+  "lenses": ["architecture"],
+  "provenance": {
+    "repo": { "owner": "exemplo", "name": "app", "host": "github.com" },
+    "base": { "sha": "1111111" },
+    "head": { "sha": "2222222" }
+  },
+  "lanes": [
+    { "id": "app", "label": "App", "order": 0 }
+  ],
+  "nodes": [
+    { "id": "faixa", "label": "sendBatch", "kind": "function", "delta": "modified", "lane": "app", "files": [{ "path": "src/worker/send-batch.ts", "startLine": 10, "endLine": 20 }, { "path": "src/worker/old-send.ts", "revision": "base" }], "badges": [] },
+    { "id": "removido", "label": "legacySender", "kind": "module", "delta": "removed", "lane": "app", "files": [{ "path": "src/legacy/sender.ts", "startLine": 3 }], "badges": [] },
+    { "id": "html", "label": "<b>&", "kind": "other", "delta": "added", "lane": "app", "files": [{ "path": "src/html.ts" }], "badges": [] },
+    { "id": "markdown", "label": "@a/b ![x](https://e.x/p.png)\n\n# h", "kind": "other", "delta": "added", "lane": "app", "files": [{ "path": "src/md.ts" }], "badges": [] },
+    { "id": "especial", "label": "especial", "kind": "module", "delta": "added", "lane": "app", "files": [{ "path": "src/c#/qual?.ts" }, { "path": "src/um.ts", "startLine": 7, "endLine": 7 }], "badges": [] },
+    { "id": "espaco", "label": "Relatório", "kind": "module", "delta": "added", "lane": "app", "files": [{ "path": "src/meu modulo/relatorio final.ts" }], "badges": [] }
+  ],
+  "edges": [],
+  "flows": [],
+  "views": []
+}

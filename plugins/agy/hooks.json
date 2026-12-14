@@ -1,0 +1,17 @@
+{
+  "pr-diagram-gate": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./scripts/pr-diagram-gate.sh agy",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

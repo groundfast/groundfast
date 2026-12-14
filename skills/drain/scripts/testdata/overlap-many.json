@@ -1,0 +1,11 @@
+{
+  "defaultBranch": "main",
+  "prs": [
+    {"number": 30, "title": "c", "isDraft": false, "isCrossRepository": false, "createdAt": "2026-01-03T00:00:00Z", "url": "u30", "baseRefName": "main", "headRefName": "feat/c", "files": ["shared.md", "only-c.md"]},
+    {"number": 10, "title": "a", "isDraft": false, "isCrossRepository": false, "createdAt": "2026-01-01T00:00:00Z", "url": "u10", "baseRefName": "main", "headRefName": "feat/a", "files": ["shared.md", "ab.md", "ab.md"]},
+    {"number": 20, "title": "b", "isDraft": false, "isCrossRepository": false, "createdAt": "2026-01-02T00:00:00Z", "url": "u20", "baseRefName": "main", "headRefName": "feat/b", "files": ["ab.md", "dir with space/x.md"]},
+    {"number": 40, "title": "d", "isDraft": false, "isCrossRepository": false, "createdAt": "2026-01-04T00:00:00Z", "url": "u40", "baseRefName": "main", "headRefName": "feat/d", "files": []},
+    {"number": 50, "title": "e", "isDraft": false, "isCrossRepository": false, "createdAt": "2026-01-05T00:00:00Z", "url": "u50", "baseRefName": "main", "headRefName": "feat/e", "files": ["dir with space/x.md"]},
+    {"number": 60, "title": "draft", "isDraft": true, "isCrossRepository": false, "createdAt": "2026-01-06T00:00:00Z", "url": "u60", "baseRefName": "main", "headRefName": "feat/f", "files": ["shared.md"]}
+  ]
+}

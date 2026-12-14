@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "author": {
+    "name": "Groundfast"
+  },
+  "description": "Toolkit de engenharia da Groundfast: índice ask-groundfast, pipeline de issues, scaffold Rust/Bun, PR, babysit, drain da fila com merge, runbook de release, wrap e discovery.",
+  "displayName": "Groundfast Kit",
+  "keywords": [
+    "rust",
+    "bun",
+    "typescript",
+    "pull-request",
+    "code-review",
+    "release",
+    "session",
+    "consulting"
+  ],
+  "license": "MIT",
+  "name": "groundfast",
+  "version": "0.11.0"
+}

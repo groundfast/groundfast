@@ -1,0 +1,99 @@
+{
+  "schemaVersion": "0.2.0",
+  "kind": "graph",
+  "title": "Sem sequência",
+  "summary": "O worker passa a enviar em lote para o provedor de email.",
+  "lenses": [
+    "architecture"
+  ],
+  "provenance": {
+    "repo": {
+      "owner": "exemplo",
+      "name": "app",
+      "host": "github.com"
+    },
+    "base": {
+      "sha": "1111111"
+    },
+    "head": {
+      "sha": "2222222"
+    }
+  },
+  "lanes": [
+    {
+      "id": "api",
+      "label": "API",
+      "order": 0
+    },
+    {
+      "id": "worker",
+      "label": "Worker",
+      "order": 1
+    },
+    {
+      "id": "externo",
+      "label": "Externo",
+      "order": 2
+    }
+  ],
+  "nodes": [
+    {
+      "id": "enqueue-route",
+      "label": "POST /broadcast",
+      "kind": "route",
+      "delta": "unchanged",
+      "lane": "api",
+      "files": [
+        {
+          "path": "src/routes/broadcast.ts"
+        }
+      ],
+      "badges": []
+    },
+    {
+      "id": "send-batch",
+      "label": "sendBatch",
+      "kind": "function",
+      "delta": "added",
+      "lane": "worker",
+      "files": [
+        {
+          "path": "src/worker/send-batch.ts"
+        }
+      ],
+      "badges": []
+    },
+    {
+      "id": "mail-provider",
+      "label": "Provedor de email",
+      "kind": "external",
+      "delta": "unchanged",
+      "lane": "externo",
+      "badges": []
+    }
+  ],
+  "edges": [
+    {
+      "id": "route-to-batch",
+      "from": "enqueue-route",
+      "to": "send-batch",
+      "kind": "queue",
+      "delta": "added",
+      "label": "job",
+      "emphasis": "normal",
+      "animated": true
+    },
+    {
+      "id": "batch-to-provider",
+      "from": "send-batch",
+      "to": "mail-provider",
+      "kind": "http",
+      "delta": "added",
+      "label": "POST /bulk",
+      "emphasis": "hero",
+      "animated": true
+    }
+  ],
+  "flows": [],
+  "views": []
+}

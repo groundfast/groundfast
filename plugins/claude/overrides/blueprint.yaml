@@ -1,0 +1,12 @@
+allowed-tools: >-
+  Read, Write, Glob, Grep, Agent, Task, AskUserQuestion,
+  Bash(${CLAUDE_SKILL_DIR}/scripts/preflight.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/scripts/collect.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/scripts/entradas.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/scripts/check.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/scripts/render.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/scripts/verify.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/scripts/ci-install.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/scripts/polish.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/../../scripts/mem-avail.sh:*),
+  Bash(mktemp:*)

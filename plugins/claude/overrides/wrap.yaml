@@ -1,0 +1,9 @@
+allowed-tools: >-
+  Read, Edit, Write, AskUserQuestion,
+  Bash(${CLAUDE_SKILL_DIR}/scripts/repo-state.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/scripts/session-cover.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/scripts/tasks.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/scripts/verify.sh:*),
+  Bash(${CLAUDE_SKILL_DIR}/scripts/desenho.sh:*),
+  Bash(printf:*), Bash(git add --:*), Bash(git commit:*),
+  Bash(git status:*), Bash(git log:*), Bash(git diff:*)

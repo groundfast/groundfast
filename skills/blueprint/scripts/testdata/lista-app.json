@@ -1,0 +1,27 @@
+{
+  "folha": {"camada": "runtime", "assunto": "Pedidos: API, fila e worker", "tipo": "flowchart", "parcial": false, "fora": []},
+  "nos": [
+    {"id": "api", "rotulo": "API HTTP", "fronteira": "processo", "status": "observado",
+     "evidencias": [
+       {"arquivo": "packages/api/src/server.ts", "linha": 15, "trecho": "app.listen(3000);"},
+       {"arquivo": "packages/api/src/server.ts", "linha": 9, "trecho": "app.post(\"/orders\""}]},
+    {"id": "worker", "rotulo": "Worker de pedidos", "fronteira": "processo", "status": "observado",
+     "evidencias": [{"arquivo": "worker/main.py", "linha": 13, "trecho": "brpop(ORDERS_QUEUE)"}]},
+    {"id": "borda", "rotulo": "Borda", "fronteira": "processo", "status": "observado",
+     "evidencias": [{"arquivo": "notes/edge.txt", "linha": 1, "trecho": "a || b) { return `x`; }"}]},
+    {"id": "fila", "rotulo": "Fila \"orders\" <redis>", "fronteira": "armazenamento", "status": "observado",
+     "evidencias": [{"arquivo": "docker-compose.yml", "linha": 10, "trecho": "image: redis:7"}]},
+    {"id": "banco", "rotulo": "Postgres", "fronteira": "armazenamento", "status": "observado",
+     "evidencias": [{"arquivo": "docker-compose.yml", "linha": 12, "trecho": "image: postgres:16"}]},
+    {"id": "pagamentos", "rotulo": "Gateway de pagamento", "fronteira": "externo", "status": "inferido", "evidencias": []}
+  ],
+  "setas": [
+    {"id": "s1", "de": "api", "para": "fila", "rotulo": "enfileira", "status": "observado",
+     "evidencias": [{"arquivo": "packages/api/src/server.ts", "linha": 11, "trecho": "redis.lpush(ORDERS_QUEUE"}]},
+    {"id": "s2", "de": "fila", "para": "worker", "rotulo": "consome", "status": "observado",
+     "evidencias": [{"arquivo": "worker/main.py", "linha": 13, "trecho": "r.brpop(ORDERS_QUEUE)"}]},
+    {"id": "s3", "de": "worker", "para": "banco", "rotulo": "grava", "status": "observado",
+     "evidencias": [{"arquivo": "worker/main.py", "linha": 16, "trecho": "INSERT INTO orders"}]},
+    {"id": "s4", "de": "worker", "para": "pagamentos", "rotulo": "cobra", "status": "inferido", "evidencias": []}
+  ]
+}

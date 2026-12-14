@@ -1,0 +1,67 @@
+diff --git a/src/cupom.ts b/src/cupom.ts
+new file mode 100644
+index 0000000..86b95a7
+--- /dev/null
++++ b/src/cupom.ts
+@@ -0,0 +1,61 @@
++import { type Item, subtotal } from "./carrinho";
++
++export class CupomInvalido extends Error {
++  constructor(readonly codigo: string) {
++    super(`cupom ${codigo} não existe`);
++    this.name = "CupomInvalido";
++  }
++}
++
++export class CupomExpirado extends Error {
++  constructor(readonly codigo: string) {
++    super(`cupom ${codigo} expirou`);
++    this.name = "CupomExpirado";
++  }
++}
++
++export class CupomNaoAplicavel extends Error {
++  constructor(
++    readonly codigo: string,
++    readonly minimoCentavos: number,
++  ) {
++    super(`cupom ${codigo} exige subtotal de ao menos ${minimoCentavos} centavos`);
++    this.name = "CupomNaoAplicavel";
++  }
++}
++
++type Desconto = { tipo: "percentual"; pct: number } | { tipo: "fixo"; centavos: number };
++type Cupom = { desconto: Desconto; minimoCentavos: number; validoAte: Date };
++
++const FIM_2026 = new Date("2026-12-31T23:59:59Z");
++
++const CATALOGO: Record<string, Cupom> = {
++  DESC10: { desconto: { tipo: "percentual", pct: 10 }, minimoCentavos: 0, validoAte: FIM_2026 },
++  FIXO50: { desconto: { tipo: "fixo", centavos: 5000 }, minimoCentavos: 0, validoAte: FIM_2026 },
++  DESC20: { desconto: { tipo: "percentual", pct: 20 }, minimoCentavos: 20000, validoAte: FIM_2026 },
++  VELHO5: {
++    desconto: { tipo: "percentual", pct: 5 },
++    minimoCentavos: 0,
++    validoAte: new Date("2025-01-01T00:00:00Z"),
++  },
++};
++
++export function aplicarCupom(itens: readonly Item[], codigo: string, agora: Date): number {
++  const cupom = Object.hasOwn(CATALOGO, codigo) ? CATALOGO[codigo] : undefined;
++  if (cupom === undefined) {
++    throw new CupomInvalido(codigo);
++  }
++  if (agora.getTime() > cupom.validoAte.getTime()) {
++    throw new CupomExpirado(codigo);
++  }
++  const base = subtotal(itens);
++  const atingiuMinimo = base >= cupom.minimoCentavos;
++  if (!atingiuMinimo) {
++    throw new CupomNaoAplicavel(codigo, cupom.minimoCentavos);
++  }
++  const desconto =
++    cupom.desconto.tipo === "percentual"
++      ? Math.floor((base * cupom.desconto.pct) / 100)
++      : cupom.desconto.centavos;
++  return Math.max(0, base - desconto);
++}

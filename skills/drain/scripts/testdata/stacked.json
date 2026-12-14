@@ -1,0 +1,27 @@
+{
+  "defaultBranch": "main",
+  "prs": [
+    {
+      "number": 1,
+      "title": "base feat",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "url": "https://github.com/o/r/pull/1",
+      "baseRefName": "main",
+      "headRefName": "feat-a",
+      "files": ["a.ts"]
+    },
+    {
+      "number": 2,
+      "title": "stacked on a",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "createdAt": "2026-01-02T00:00:00Z",
+      "url": "https://github.com/o/r/pull/2",
+      "baseRefName": "feat-a",
+      "headRefName": "feat-b",
+      "files": ["b.ts"]
+    }
+  ]
+}

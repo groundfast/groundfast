@@ -1,0 +1,4 @@
+# Sem skill: roda com o plugin vazio da suíte gerada.
+name: baseline
+kind: baseline
+invoke: ""

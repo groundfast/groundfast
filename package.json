@@ -1,0 +1,17 @@
+{
+  "name": "groundfast-repository",
+  "version": "0.11.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "scripts": {
+    "test": "bash test.sh",
+    "lint": "oxlint --disable-nested-config .",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@oxlint/plugins": "1.97.0",
+    "oxlint": "1.97.0",
+    "typescript": "7.0.2"
+  }
+}

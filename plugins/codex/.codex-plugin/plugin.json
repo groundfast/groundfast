@@ -1,0 +1,22 @@
+{
+  "author": {
+    "name": "Groundfast"
+  },
+  "description": "Toolkit de engenharia da Groundfast: índice ask-groundfast, pipeline de issues, scaffold Rust/Bun, PR, babysit, drain, release, wrap e discovery.",
+  "interface": {
+    "capabilities": [
+      "skills"
+    ],
+    "category": "Developer tools",
+    "defaultPrompt": [
+      "Use $ask-groundfast para escolher a próxima skill."
+    ],
+    "developerName": "Groundfast",
+    "displayName": "Groundfast Kit",
+    "longDescription": "Índice ask-groundfast, pipeline de issues, scaffold Rust/Bun, PR com review interno, babysit e drain de PRs, runbook de release, wrap de sessão e discovery de engajamento.",
+    "shortDescription": "Toolkit de engenharia da Groundfast"
+  },
+  "name": "groundfast",
+  "skills": "./skills/",
+  "version": "0.11.0"
+}

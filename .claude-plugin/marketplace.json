@@ -1,0 +1,21 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "description": "Plugins de engenharia da Groundfast — AI Forward Engineering.",
+  "name": "groundfast",
+  "owner": {
+    "email": "320603110+groundfast@users.noreply.github.com",
+    "name": "Groundfast"
+  },
+  "plugins": [
+    {
+      "author": {
+        "name": "Groundfast"
+      },
+      "category": "productivity",
+      "description": "Toolkit de engenharia da Groundfast: pipeline de issues, scaffold Rust/Bun, PR, babysit, drain, release, wrap e discovery.",
+      "name": "groundfast",
+      "source": "./plugins/claude",
+      "version": "0.11.0"
+    }
+  ]
+}

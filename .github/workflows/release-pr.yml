@@ -1,0 +1,107 @@
+# Abre ou atualiza o PR `release: vX.Y.Z` quando `## Unreleased` no CHANGELOG.md
+# tem conteúdo em `main` (#253, fatia 2). Usa GitHub App dedicada (`RELEASE_APP_ID`
+# e `RELEASE_APP_PRIVATE_KEY`) para o PR disparar o CI sem clique extra.
+name: release-pr
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-pr
+  cancel-in-progress: false
+jobs:
+  release-pr:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check GitHub App secrets
+        id: check-secrets
+        env:
+          APP_ID: ${{ secrets.RELEASE_APP_ID }}
+          APP_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+        run: |
+          if [ -z "$APP_ID" ] || [ -z "$APP_KEY" ]; then
+            {
+              echo "## release-pr pulado: secrets da GitHub App ausentes"
+              echo ""
+              echo "Configure \`RELEASE_APP_ID\` e \`RELEASE_APP_PRIVATE_KEY\` nos secrets do repositório para ativar o PR de release automático (#253)."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Mint GitHub App token
+        if: steps.check-secrets.outputs.configured == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        with:
+          client-id: ${{ secrets.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+      - name: Checkout main
+        if: steps.check-secrets.outputs.configured == 'true'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
+
+      - name: Check if Unreleased has entries
+        if: steps.check-secrets.outputs.configured == 'true'
+        id: probe
+        run: |
+          out=$(bash tools/prepare-release.sh --dry-run)
+          echo "$out"
+          case "$out" in
+            "DRY-RUN "*)
+              ver=${out#DRY-RUN }
+              echo "needed=true" >> "$GITHUB_OUTPUT"
+              echo "version=$ver" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "needed=false" >> "$GITHUB_OUTPUT"
+              ;;
+          esac
+
+      - name: Rust stable (rustup)
+        if: steps.probe.outputs.needed == 'true'
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        if: steps.probe.outputs.needed == 'true'
+        with:
+          workspaces: |
+            tools/build-adapters -> target
+
+      - name: Prepare release and open/update PR
+        if: steps.probe.outputs.needed == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          NEXT_VER: ${{ steps.probe.outputs.version }}
+        run: |
+          git config user.name "groundfast-release[bot]"
+          git config user.email "groundfast-release[bot]@users.noreply.github.com"
+          git checkout -B release/next
+          out=$(bash tools/prepare-release.sh)
+          echo "$out"
+          git add -A
+          git commit -m "release: v${NEXT_VER}"
+          git push --force origin release/next
+
+          notes=$(awk -v head="## ${NEXT_VER} — " '
+            index($0, head) == 1 { on = 1; next }
+            on && /^## / { exit }
+            on { print }
+          ' CHANGELOG.md)
+          body=$(printf '## O que\n\nPrepara o release `v%s` (`package.json`, `CHANGELOG.md` e adaptadores carimbados pelo `gf-build`).\n\n%s\n\n## Por quê\n\nPublicar as mudanças acumuladas em `main` no merge deste PR.\n\n## Verificação\n\n- `gf-build` rodado pelo workflow `release-pr.yml`.\n- CI `test.yml` roda automaticamente neste PR.\n\ndiagrama: pulado: release\n' "$NEXT_VER" "$notes")
+
+          existing=$(gh pr list --head release/next --base main --state open --json number --jq '.[0].number // empty')
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --title "release: v${NEXT_VER}" --body "$body"
+          else
+            gh pr create --base main --head release/next --title "release: v${NEXT_VER}" --body "$body"
+          fi

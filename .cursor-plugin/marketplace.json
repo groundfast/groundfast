@@ -1,0 +1,19 @@
+{
+  "metadata": {
+    "description": "Plugins de engenharia da Groundfast — AI Forward Engineering."
+  },
+  "name": "groundfast",
+  "owner": {
+    "email": "320603110+groundfast@users.noreply.github.com",
+    "name": "Groundfast"
+  },
+  "plugins": [
+    {
+      "category": "productivity",
+      "description": "Toolkit de engenharia da Groundfast: pipeline de issues, scaffold Rust/Bun, PR, babysit, drain, release, wrap e discovery.",
+      "name": "groundfast",
+      "source": "plugins/cursor",
+      "version": "0.11.0"
+    }
+  ]
+}

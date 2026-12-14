@@ -1,0 +1,4 @@
+{
+  "name": "groundfast",
+  "install": "bash .cursor/install.sh"
+}

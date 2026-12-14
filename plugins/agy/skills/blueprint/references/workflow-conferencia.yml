@@ -1,0 +1,20 @@
+# Conferência do desenho em docs/architecture/ (blueprint do groundfast). Sempre passa: avisa no
+# resumo do job e em anotação no arquivo, sem comentar no PR. Os scripts moram em .github/blueprint/
+# (copiados pelo ci-install.sh): o CI roda sem o plugin instalado. Para atualizar, apague
+# .github/blueprint/ e este arquivo e rode o ci-install.sh de novo.
+name: blueprint-conferencia
+on:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  conferencia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Conferir o desenho
+        run: bash .github/blueprint/skills/blueprint/scripts/conferir-ci.sh .

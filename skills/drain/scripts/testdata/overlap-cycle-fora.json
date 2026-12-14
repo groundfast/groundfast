@@ -1,0 +1,82 @@
+{
+  "defaultBranch": "main",
+  "prs": [
+    {
+      "number": 10,
+      "title": "older overlap",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "url": "https://github.com/o/r/pull/10",
+      "baseRefName": "main",
+      "headRefName": "feat-x",
+      "files": ["shared.ts", "x.ts"]
+    },
+    {
+      "number": 11,
+      "title": "newer overlap",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "createdAt": "2026-01-03T00:00:00Z",
+      "url": "https://github.com/o/r/pull/11",
+      "baseRefName": "main",
+      "headRefName": "feat-y",
+      "files": ["shared.ts", "y.ts"]
+    },
+    {
+      "number": 20,
+      "title": "draft out",
+      "isDraft": true,
+      "isCrossRepository": false,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "url": "https://github.com/o/r/pull/20",
+      "baseRefName": "main",
+      "headRefName": "draft-z",
+      "files": ["z.ts"]
+    },
+    {
+      "number": 21,
+      "title": "fork out",
+      "isDraft": false,
+      "isCrossRepository": true,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "url": "https://github.com/o/r/pull/21",
+      "baseRefName": "main",
+      "headRefName": "fork-z",
+      "files": ["z.ts"]
+    },
+    {
+      "number": 22,
+      "title": "protected head",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "createdAt": "2026-01-01T00:00:00Z",
+      "url": "https://github.com/o/r/pull/22",
+      "baseRefName": "other",
+      "headRefName": "main",
+      "files": ["p.ts"]
+    },
+    {
+      "number": 30,
+      "title": "cycle a",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "createdAt": "2026-01-05T00:00:00Z",
+      "url": "https://github.com/o/r/pull/30",
+      "baseRefName": "cyc-b",
+      "headRefName": "cyc-a",
+      "files": ["c1.ts"]
+    },
+    {
+      "number": 31,
+      "title": "cycle b",
+      "isDraft": false,
+      "isCrossRepository": false,
+      "createdAt": "2026-01-06T00:00:00Z",
+      "url": "https://github.com/o/r/pull/31",
+      "baseRefName": "cyc-a",
+      "headRefName": "cyc-b",
+      "files": ["c2.ts"]
+    }
+  ]
+}

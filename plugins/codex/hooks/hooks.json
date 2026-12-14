@@ -1,0 +1,17 @@
+{
+  "description": "Recusa gh pr create de 3+ arquivos sem o diagrama do /pr nem a linha diagrama: pulado: <motivo>",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "\"${PLUGIN_ROOT}/scripts/pr-diagram-gate.sh\"",
+            "timeout": 15
+          }
+        ]
+      }
+    ]
+  }
+}

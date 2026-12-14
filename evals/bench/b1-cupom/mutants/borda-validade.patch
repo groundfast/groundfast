@@ -1,0 +1,13 @@
+diff --git a/src/cupom.ts b/src/cupom.ts
+index 86b95a7..583b11f 100644
+--- a/src/cupom.ts
++++ b/src/cupom.ts
+@@ -45,7 +45,7 @@ export function aplicarCupom(itens: readonly Item[], codigo: string, agora: Date
+   if (cupom === undefined) {
+     throw new CupomInvalido(codigo);
+   }
+-  if (agora.getTime() > cupom.validoAte.getTime()) {
++  if (agora.getTime() >= cupom.validoAte.getTime()) {
+     throw new CupomExpirado(codigo);
+   }
+   const base = subtotal(itens);

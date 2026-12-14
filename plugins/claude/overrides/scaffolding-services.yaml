@@ -1,0 +1,1 @@
+allowed-tools: Read, Edit, Write, Grep, Glob, AskUserQuestion, Bash(${CLAUDE_SKILL_DIR}/scripts/detect-stack.sh:*), Bash(cargo check:*), Bash(cargo test:*), Bash(bun test:*), Bash(bun run typecheck:*)

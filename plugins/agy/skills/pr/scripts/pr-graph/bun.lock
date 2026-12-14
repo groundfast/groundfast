@@ -1,0 +1,19 @@
+{
+  "lockfileVersion": 2,
+  "configVersion": 1,
+  "workspaces": {
+    "": {
+      "dependencies": {
+        "@coldtea/pr-lens-renderer": "0.3.2",
+        "@coldtea/pr-lens-schema": "0.7.0",
+      },
+    },
+  },
+  "packages": {
+    "@coldtea/pr-lens-renderer": ["@coldtea/pr-lens-renderer@0.3.2", "", { "dependencies": { "@coldtea/pr-lens-schema": "0.7.0" } }, "sha512-MIAtSSLFyGiqVhbXzIMW+l80X5YGRPcY2H/gxqukG78MZ9q9B0NzGMYLfVPBRSCf2ezw1N33oAMEZGddOzE8Jw=="],
+
+    "@coldtea/pr-lens-schema": ["@coldtea/pr-lens-schema@0.7.0", "", { "dependencies": { "zod": "^4.4.3" } }, "sha512-yQWVX4jW3FTDx3z9dVD+o5CLIv53QYvQMyxn6D7Abr11BmwwbREHQafrmLgue6O5MOfx5YHyAW4n8GbGofgI9Q=="],
+
+    "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
+  }
+}

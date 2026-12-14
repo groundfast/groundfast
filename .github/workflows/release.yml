@@ -1,0 +1,93 @@
+# Publica tag vX.Y.Z, GitHub Release e `plugins/pi/` no npm via Trusted Publishing OIDC
+# quando um bump de `package.json` chega em `main` (#253, fatia 3).
+# Nome do arquivo fixo (`release.yml`) conforme cadastrado no npmjs.com.
+name: release
+on:
+  push:
+    branches: [main]
+    paths:
+      - package.json
+  workflow_dispatch:
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '26'
+
+      - name: Check if version tag already exists
+        id: check-tag
+        run: |
+          ver=$(jq -r '.version // empty' package.json)
+          echo "version=$ver" >> "$GITHUB_OUTPUT"
+          if [ -z "$ver" ]; then
+            echo "package.json sem version" >&2
+            exit 1
+          fi
+          remote_tag=$(git ls-remote --tags origin "refs/tags/v${ver}")
+          if [ -n "$remote_tag" ]; then
+            echo "SKIP tag v${ver} já publicada em origin" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish tag, GitHub Release and npm package
+        if: steps.check-tag.outputs.publish == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.check-tag.outputs.version }}
+        run: |
+          set +e
+          log_file="${RUNNER_TEMP}/release.log"
+          bash tools/release.sh --ci 2>&1 | tee "$log_file"
+          rc=${PIPESTATUS[0]}
+          set -e
+          if [ "$rc" -eq 5 ]; then
+            {
+              echo "## RELEASE PARCIAL (v${VERSION})"
+              echo ""
+              echo '```text'
+              cat "$log_file"
+              echo '```'
+              echo ""
+              echo "### Rollback"
+              echo "- Apagar release e tag remota: \`gh release delete v${VERSION} --yes --cleanup-tag\`"
+              echo "- Se parou antes da GitHub Release: \`git push --delete origin v${VERSION}\`"
+              echo "- Se o npm chegou a publicar: \`npm deprecate groundfast@${VERSION} \"<motivo>\"\` (ou \`npm unpublish groundfast@${VERSION}\` em até 72 h)"
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+          exit "$rc"
+
+      - name: Verify npm registry version
+        if: steps.check-tag.outputs.publish == 'true'
+        env:
+          VERSION: ${{ steps.check-tag.outputs.version }}
+        run: |
+          got=
+          i=0
+          while [ "$i" -lt 18 ]; do
+            got=$(npm view groundfast version 2>/dev/null || true)
+            [ "$got" = "$VERSION" ] && break
+            i=$((i + 1))
+            [ "$i" -lt 18 ] && sleep 10
+          done
+          {
+            echo "## Release v${VERSION} publicado"
+            echo ""
+            echo "- Tag e GitHub Release: \`v${VERSION}\`"
+            echo "- Registry npm (\`groundfast\`): \`${got:-desconhecida}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+          [ "$got" = "$VERSION" ] || { echo "npm view groundfast version retornou '${got}' (esperado '${VERSION}')" >&2; exit 1; }

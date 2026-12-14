@@ -1,0 +1,21 @@
+{
+  "interface": {
+    "displayName": "Groundfast"
+  },
+  "name": "groundfast",
+  "plugins": [
+    {
+      "category": "Productivity",
+      "name": "groundfast",
+      "policy": {
+        "authentication": "ON_INSTALL",
+        "installation": "AVAILABLE"
+      },
+      "source": {
+        "path": "./plugins/codex",
+        "source": "local"
+      },
+      "version": "0.11.0"
+    }
+  ]
+}

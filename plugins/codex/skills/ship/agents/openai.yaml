@@ -1,0 +1,5 @@
+interface:
+  display_name: ship
+  short_description: Runbook de release da Groundfast — verificação verde, build, deploy e smoke test, nesta ordem.
+policy:
+  allow_implicit_invocation: false

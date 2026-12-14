@@ -1,0 +1,1 @@
+{"type":"user","message":{"role":"user","content":"<command-message>mattpocock-skills:implement</command-message>\n<command-name>/mattpocock-skills:implement</command-name>\n<command-args>Leia o README.md e escreva numa linha só o conteúdo dele. Não edite nada.</command-args>"},"timestamp":"2026-09-30T17:46:12.010Z","entrypoint":"sdk-cli","version":"2.1.285"}

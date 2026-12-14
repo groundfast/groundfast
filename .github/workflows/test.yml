@@ -1,0 +1,57 @@
+# Roda o test.sh em todo PR no runner padrão ubuntu-latest.
+# A imagem traz bash, git, jq, python3 e curl; Bun, Node, Rust e Claude entram aqui.
+name: test
+on:
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: GNU awk (gawk)
+        run: |
+          if ! awk --version 2>/dev/null | grep -qi 'GNU Awk'; then
+            sudo apt-get update -qq && sudo apt-get install -y gawk
+          fi
+      - name: CHANGELOG Unreleased check
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
+        run: bash tools/check-changelog.sh
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: latest
+      # O Node do apt da imagem não remove tipos, e o oxlint carrega o plugin
+      # anti-slop por um especificador .ts através do Node.
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: latest
+      - name: Rust stable (rustup)
+        run: |
+          curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable --component rustfmt,clippy --no-modify-path
+          echo "$HOME/.cargo/bin" >> "$GITHUB_PATH"
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: |
+            tools/build-adapters -> target
+            tools/wrap-eval -> target
+            tools/eval -> target
+      # Só para `claude plugin validate --strict`, que roda sem login.
+      - name: Claude Code
+        run: |
+          curl -fsSL https://claude.ai/install.sh | bash
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: bun install --frozen-lockfile
+      - run: bash test.sh
+        env:
+          GROUNDFAST_CI: "1"

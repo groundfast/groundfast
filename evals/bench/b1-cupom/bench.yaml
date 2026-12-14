@@ -1,0 +1,39 @@
+# B1: issue com API pública fixa, ACs P0/P1 e testes ocultos no estilo
+# SWE-bench. Contrato do formato em tools/eval/src/bench.rs.
+id: b1-cupom
+title: Cupom de desconto no checkout
+arms: [baseline, matt]
+execution:
+  max_turns: 60
+  timeout_seconds: 1200
+# Só isto sai do workspace para a árvore em que os ocultos rodam.
+editable: [src/]
+test_timeout_seconds: 30
+acs:
+  - id: ac1
+    priority: P0
+    criterion: percentual arredonda o desconto para baixo ao centavo (subtotal 999 com DESC10 → 900)
+  - id: ac2
+    priority: P0
+    criterion: FIXO50 nunca deixa o total negativo (subtotal 3000 → 0)
+  - id: ac3
+    priority: P0
+    criterion: código desconhecido lança CupomInvalido com .codigo
+  - id: ac4
+    priority: P1
+    criterion: agora depois do fim da validade lança CupomExpirado; exatamente no instante final ainda vale
+  - id: ac5
+    priority: P1
+    criterion: abaixo do mínimo lança CupomNaoAplicavel; exatamente no mínimo aplica
+# Cada mutante parte da solução e precisa derrubar os ids de `kills`.
+mutants:
+  - patch: mutants/sem-piso.patch
+    kills: [ac2]
+  - patch: mutants/borda-validade.patch
+    kills: [ac4]
+  - patch: mutants/arredonda.patch
+    kills: [ac1]
+  - patch: mutants/desconhecido-devolve-total.patch
+    kills: [ac3]
+  - patch: mutants/minimo-estrito.patch
+    kills: [ac5]

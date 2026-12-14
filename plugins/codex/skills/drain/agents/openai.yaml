@@ -1,0 +1,5 @@
+interface:
+  display_name: drain
+  short_description: Drena a fila de PRs abertos — ordena por dependência, gira cada um até o objetivo (pr-goal) dentro de um orçamento por PR e mergeia o prefixo escolhido.
+policy:
+  allow_implicit_invocation: false

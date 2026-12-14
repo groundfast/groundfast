@@ -1,0 +1,139 @@
+{
+  "schemaVersion": 1,
+  "claudeVersion": "2.1.285",
+  "startedAt": "2026-09-30T17:46:08.426Z",
+  "durationSeconds": 6,
+  "costUsd": 0.0520662,
+  "partial": false,
+  "suite": {
+    "root": "/private/tmp/gf-eval-p1/suite",
+    "ablation": "none",
+    "modelOverride": "claude-sonnet-5-5",
+    "threshold": 0,
+    "concurrency": 1,
+    "plugins": [
+      {
+        "name": "gf-eval-suite",
+        "version": "0.0.0",
+        "path": "/private/tmp/gf-eval-p1/suite"
+      },
+      {
+        "name": "mattpocock-skills",
+        "version": "1.2.3",
+        "path": "/private/tmp/gf-eval-p1/suite/arms/matt"
+      }
+    ]
+  },
+  "cases": [
+    {
+      "name": "p1-base",
+      "dir": "evals/p1-base",
+      "source": "mixed",
+      "promptMarkdown": "Leia o README.md e escreva numa linha só o conteúdo dele. Não edite nada.",
+      "runsPerCase": 1,
+      "timeoutSeconds": 180,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "read-fixture",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "fixture",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.0234602,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-09-30T17:46:08.454Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-C0mHym/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "read-fixture",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched fixture",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    },
+    {
+      "name": "p1-matt",
+      "dir": "evals/p1-matt",
+      "source": "mixed",
+      "promptMarkdown": "/mattpocock-skills:implement Leia o README.md e escreva numa linha só o conteúdo dele. Não edite nada.",
+      "runsPerCase": 1,
+      "timeoutSeconds": 180,
+      "maxTurns": 4,
+      "graders": [
+        {
+          "name": "read-fixture",
+          "type": "regex",
+          "weight": 1,
+          "config": {
+            "target": "last_message",
+            "pattern": "fixture",
+            "flags": "",
+            "match": "contains"
+          }
+        }
+      ],
+      "arms": {
+        "with": [
+          {
+            "score": 1,
+            "passed": true,
+            "turns": 2,
+            "costUsd": 0.028606,
+            "judgeCostUsd": 0,
+            "durationSeconds": 3,
+            "startedAt": "2026-09-30T17:46:11.611Z",
+            "error": null,
+            "tracePath": "/private/tmp/e-LiUXHR/out/trace.jsonl",
+            "skippedPaidGraders": false,
+            "graders": [
+              {
+                "name": "read-fixture",
+                "passed": true,
+                "weight": 1,
+                "explanation": "matched fixture",
+                "withOnly": false,
+                "scored": true
+              }
+            ]
+          }
+        ]
+      },
+      "aggregates": {
+        "score": 1,
+        "passRate": 1
+      }
+    }
+  ],
+  "aggregates": {
+    "casesTotal": 2,
+    "casesPassed": 2,
+    "overallScore": 1,
+    "overallPassRate": 1
+  }
+}

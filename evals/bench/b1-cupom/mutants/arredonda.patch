@@ -1,0 +1,13 @@
+diff --git a/src/cupom.ts b/src/cupom.ts
+index 86b95a7..8233595 100644
+--- a/src/cupom.ts
++++ b/src/cupom.ts
+@@ -55,7 +55,7 @@ export function aplicarCupom(itens: readonly Item[], codigo: string, agora: Date
+   }
+   const desconto =
+     cupom.desconto.tipo === "percentual"
+-      ? Math.floor((base * cupom.desconto.pct) / 100)
++      ? Math.round((base * cupom.desconto.pct) / 100)
+       : cupom.desconto.centavos;
+   return Math.max(0, base - desconto);
+ }

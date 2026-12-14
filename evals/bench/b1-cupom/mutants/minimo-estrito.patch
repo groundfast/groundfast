@@ -1,0 +1,13 @@
+diff --git a/src/cupom.ts b/src/cupom.ts
+index 86b95a7..370eb06 100644
+--- a/src/cupom.ts
++++ b/src/cupom.ts
+@@ -49,7 +49,7 @@ export function aplicarCupom(itens: readonly Item[], codigo: string, agora: Date
+     throw new CupomExpirado(codigo);
+   }
+   const base = subtotal(itens);
+-  const atingiuMinimo = base >= cupom.minimoCentavos;
++  const atingiuMinimo = base > cupom.minimoCentavos;
+   if (!atingiuMinimo) {
+     throw new CupomNaoAplicavel(codigo, cupom.minimoCentavos);
+   }

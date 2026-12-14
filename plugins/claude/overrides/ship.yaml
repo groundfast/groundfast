@@ -1,0 +1,1 @@
+allowed-tools: Read, AskUserQuestion, Bash(${CLAUDE_SKILL_DIR}/scripts/repo-state.sh:*), Bash(git status:*), Bash(git log:*), Bash(git diff:*), Bash(git branch:*), Bash(cargo test:*), Bash(cargo clippy:*), Bash(cargo build:*), Bash(bun test:*), Bash(bun run typecheck:*), Bash(bun run build:*)

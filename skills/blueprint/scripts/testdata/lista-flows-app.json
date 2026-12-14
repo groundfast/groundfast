@@ -1,0 +1,49 @@
+{"fluxos": [
+  {"entrada": "pe_worker",
+   "folha": {"camada": "flows", "assunto": "Worker grava pedidos", "tipo": "flowchart", "parcial": false, "fora": []},
+   "nos": [
+     {"id": "cmd_worker", "rotulo": "python main.py", "fronteira": "passo", "status": "observado",
+      "evidencias": [{"arquivo": "worker/Dockerfile", "linha": 5, "trecho": "CMD [\"python\", \"main.py\"]"}]},
+     {"id": "consumo", "rotulo": "consome a fila", "fronteira": "passo", "status": "observado",
+      "evidencias": [{"arquivo": "worker/main.py", "linha": 13, "trecho": "r.brpop(ORDERS_QUEUE)"}]},
+     {"id": "banco", "rotulo": "Postgres", "fronteira": "armazenamento", "status": "observado",
+      "evidencias": [{"arquivo": "docker-compose.yml", "linha": 12, "trecho": "image: postgres:16"}]}],
+   "setas": [
+     {"id": "cmd_consumo", "de": "cmd_worker", "para": "consumo", "rotulo": "laço", "status": "observado",
+      "evidencias": [{"arquivo": "worker/main.py", "linha": 12, "trecho": "while True:"}]},
+     {"id": "consumo_banco", "de": "consumo", "para": "banco", "rotulo": "grava o pedido", "status": "observado",
+      "evidencias": [{"arquivo": "worker/main.py", "linha": 16, "trecho": "INSERT INTO orders"}]}]},
+  {"entrada": "pe_deploy",
+   "folha": {"camada": "flows", "assunto": "Deploy da imagem", "tipo": "flowchart", "parcial": false, "fora": []},
+   "nos": [
+     {"id": "job", "rotulo": "job deploy", "fronteira": "passo", "status": "observado",
+      "evidencias": [{"arquivo": ".github/workflows/deploy.yml", "linha": 6, "trecho": "deploy:"}]},
+     {"id": "imagem", "rotulo": "imagem da API", "fronteira": "passo", "status": "observado",
+      "evidencias": [{"arquivo": "Dockerfile", "linha": 1, "trecho": "FROM oven/bun:1"}]}],
+   "setas": [
+     {"id": "job_imagem", "de": "job", "para": "imagem", "rotulo": "docker build", "status": "observado",
+      "evidencias": [{"arquivo": ".github/workflows/deploy.yml", "linha": 10, "trecho": "docker build -t orders-api ."}]}]},
+  {"entrada": "pe_api",
+   "folha": {"camada": "flows", "assunto": "Pedido HTTP até o banco", "tipo": "flowchart", "parcial": false, "fora": []},
+   "nos": [
+     {"id": "cmd", "rotulo": "bun sobe a API", "fronteira": "passo", "status": "observado",
+      "evidencias": [{"arquivo": "Dockerfile", "linha": 5, "trecho": "CMD [\"bun\", \"packages/api/src/server.ts\"]"}]},
+     {"id": "api", "rotulo": "POST /orders", "fronteira": "passo", "status": "observado",
+      "evidencias": [{"arquivo": "packages/api/src/server.ts", "linha": 9, "trecho": "app.post(\"/orders\""}]},
+     {"id": "fila", "rotulo": "fila orders-queue", "fronteira": "armazenamento", "status": "observado",
+      "evidencias": [{"arquivo": "docker-compose.yml", "linha": 10, "trecho": "image: redis:7"}]},
+     {"id": "worker", "rotulo": "worker consome", "fronteira": "passo", "status": "observado",
+      "evidencias": [{"arquivo": "worker/main.py", "linha": 13, "trecho": "brpop(ORDERS_QUEUE)"}]},
+     {"id": "banco", "rotulo": "tabela orders", "fronteira": "armazenamento", "status": "observado",
+      "evidencias": [{"arquivo": "docker-compose.yml", "linha": 12, "trecho": "image: postgres:16"}]},
+     {"id": "aviso", "rotulo": "notifica o cliente", "fronteira": "externo", "status": "inferido", "evidencias": []}],
+   "setas": [
+     {"id": "cmd_api", "de": "cmd", "para": "api", "rotulo": "escuta a porta 3000", "status": "observado",
+      "evidencias": [{"arquivo": "packages/api/src/server.ts", "linha": 15, "trecho": "app.listen(3000);"}]},
+     {"id": "api_fila", "de": "api", "para": "fila", "rotulo": "publica o pedido", "status": "observado",
+      "evidencias": [{"arquivo": "packages/api/src/server.ts", "linha": 11, "trecho": "redis.lpush(ORDERS_QUEUE"}]},
+     {"id": "fila_worker", "de": "fila", "para": "worker", "rotulo": "entrega ao worker", "status": "observado",
+      "evidencias": [{"arquivo": "worker/main.py", "linha": 13, "trecho": "r.brpop(ORDERS_QUEUE)"}]},
+     {"id": "worker_banco", "de": "worker", "para": "banco", "rotulo": "grava o pedido", "status": "observado",
+      "evidencias": [{"arquivo": "worker/main.py", "linha": 16, "trecho": "INSERT INTO orders"}]}]}
+]}

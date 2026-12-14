@@ -1,0 +1,5 @@
+interface:
+  display_name: tidy
+  short_description: Inventaria worktrees, branches e stashes órfãos do repositório e limpa só o que o remote confirma estar salvo.
+policy:
+  allow_implicit_invocation: false

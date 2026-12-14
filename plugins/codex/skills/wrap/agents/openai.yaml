@@ -1,0 +1,5 @@
+interface:
+  display_name: wrap
+  short_description: Fecha a sessão — escreve a tríade do projeto, grava memória durável e deixa a próxima ação física.
+policy:
+  allow_implicit_invocation: false
