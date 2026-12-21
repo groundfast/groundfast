@@ -629,7 +629,9 @@ fn rodada_segue_quando_uma_run_nao_pode_ser_pontuada() {
             escrever(&ws.join(format!("src/g/{i}.ts")), "export {};\n");
         }
     };
-    let a = fabricar_run(&cena, &r, "t1--plug", &fundo, None);
+    // Com claude-eval-XXXXXX no Linux a cópia encurta o caminho em 5 bytes.
+    // O outro prefixo aceito, e-XXXXXX, faz a cópia exceder o limite em 5.
+    let a = fabricar_run_em(kept_com_prefixo(&cena, "e"), &r, "t1--plug", &fundo, None);
     let b = fabricar_run(&cena, &r, "t1--plug", &muitos, None);
     let c = fabricar_run(&cena, &r, "t1--plug", &resolver, None);
     agregado(&r, &[&a, &b, &c]);

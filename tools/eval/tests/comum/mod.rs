@@ -324,6 +324,10 @@ fn novo_kept(cena: &Cena) -> PathBuf {
     } else {
         "e"
     };
+    kept_com_prefixo(cena, prefixo)
+}
+
+pub fn kept_com_prefixo(cena: &Cena, prefixo: &str) -> PathBuf {
     let temp = Temp::novo(prefixo).unwrap();
     let kept = temp.path.clone();
     cena.kepts.borrow_mut().push(temp);
@@ -339,7 +343,16 @@ pub fn fabricar_run(
     agente: &dyn Fn(&Path),
     error: Option<&str>,
 ) -> Run {
-    let kept = novo_kept(cena);
+    fabricar_run_em(novo_kept(cena), r, par, agente, error)
+}
+
+pub fn fabricar_run_em(
+    kept: PathBuf,
+    r: &Path,
+    par: &str,
+    agente: &dyn Fn(&Path),
+    error: Option<&str>,
+) -> Run {
     let cwd = kept.join("home/cwd");
     let o = rodar_scaffold(
         &r.join("suite/evals").join(par).join("scaffold.sh"),
