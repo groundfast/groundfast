@@ -1,45 +1,52 @@
 #!/usr/bin/env bash
-# Pega: o test.sh reprovando uma suíte verde com EAGAIN porque o bun deixou o pipe do
-# job não bloqueante (groundfast#290, 27/11/2026). Sem o stdout_bloqueante, o `cat`
-# corta no primeiro pipe cheio (64 KiB) e sai 1.
+# O Bun pode deixar O_NONBLOCK nos pipes herdados pelo restante do job.
 set -euo pipefail
-
 here=$(cd "$(dirname "$0")" && pwd -P)
-tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
 
-head -c 1000000 /dev/zero | tr '\0' x >"$tmp/grande.txt"
+# Sem leitor concorrente, o controle independe da capacidade do pipe, do tempo
+# de escalonamento e de como cada versão de cat reage a EAGAIN.
+python3 - "$here/stdout-bloqueante.sh" <<'PY'
+import os
+import signal
+import subprocess
+import sys
+import tempfile
 
-# O filho liga O_NONBLOCK no pipe, como o bun faz, e o leitor demora a começar a ler,
-# então o pipe enche antes da primeira leitura.
-liga_nonblock='import fcntl, os
-f = fcntl.fcntl(1, fcntl.F_GETFL)
-fcntl.fcntl(1, fcntl.F_SETFL, f | os.O_NONBLOCK)'
+# Inclui as leituras dos pipes no prazo, mesmo se o produtor travar.
+signal.alarm(20)
+out, err = os.pipe(), os.pipe()
+for name, (reader, writer) in (("stdout", out), ("stderr", err)):
+    os.set_blocking(writer, False)
+    size = 0
+    while True:
+        try:
+            size += os.write(writer, b"x" * 4096)
+        except BlockingIOError:
+            break
+    if not size:
+        sys.exit(f"FAIL: {name} não recebeu dados antes de EAGAIN")
+    while size:
+        size -= len(os.read(reader, min(size, 65536)))
 
-command -v python3 >/dev/null || { echo "FAIL: python3 ausente; stdout_bloqueante depende dele" >&2; exit 1; }
+# O shell filho deve restaurar as duas descrições abertas, também no pai.
+subprocess.run(["bash", "-ec", '. "$1"; stdout_bloqueante', "_", sys.argv[1]],
+               stdout=out[1], stderr=err[1], check=True, timeout=10)
+for name, (_, writer) in (("stdout", out), ("stderr", err)):
+    if not os.get_blocking(writer):
+        sys.exit(f"FAIL: {name} continuou com O_NONBLOCK")
 
-# Caminhos entram por argumento posicional, não colados na string do `bash -c`.
-grande="$tmp/grande.txt"
-funcao="$here/stdout-bloqueante.sh"
-
-# Controle: sem a função, o cenário precisa falhar; senão o teste não prova nada.
-# shellcheck disable=SC2016
-bytes=$(bash -c 'python3 -c "$1" || exit 99; cat "$2"' _ "$liga_nonblock" "$grande" 2>/dev/null |
-  { sleep 1; wc -c; }) || true
-if [ "$(echo $bytes)" = 1000000 ]; then
-  if [ -n "${GROUNDFAST_CI:-}" ]; then
-    echo "FAIL: o controle não reproduziu o EAGAIN no CI; o teste não provaria nada" >&2
-    exit 1
-  fi
-  echo "PULADO: este sistema não devolve EAGAIN no pipe não bloqueante"
-  exit 0
-fi
-
-# shellcheck disable=SC2016
-bytes=$(bash -c '. "$3"; python3 -c "$1" || exit 99; stdout_bloqueante; cat "$2"' _ "$liga_nonblock" "$grande" "$funcao" 2>/dev/null |
-  { sleep 1; wc -c; }) || true
-if [ "$(echo $bytes)" != 1000000 ]; then
-  echo "FAIL: stdout_bloqueante não tirou o O_NONBLOCK: o cat entregou $bytes de 1000000 bytes" >&2
-  exit 1
-fi
+# Exercita a cópia real por um dos pipes restaurados e confere cada byte.
+os.close(err[0])
+os.close(err[1])
+with tempfile.TemporaryFile() as source, os.fdopen(out[0], "rb") as reader:
+    expected = b"x" * 1_000_000
+    source.write(expected)
+    source.seek(0)
+    with subprocess.Popen(["cat"], stdin=source, stdout=out[1]) as cat:
+        os.close(out[1])
+        received = reader.read()
+        cat.wait(timeout=10)
+        if cat.returncode or received != expected:
+            sys.exit(f"FAIL: cat saiu {cat.returncode} e entregou {len(received)} bytes")
+PY
 echo "stdout-bloqueante: ok"
