@@ -2,7 +2,7 @@
   "author": "Groundfast",
   "description": "Toolkit de engenharia da Groundfast para Pi: índice ask-groundfast, pipeline de issues, scaffold Rust/Bun, PR, babysit, drain, release, wrap e discovery.",
   "devDependencies": {
-    "@earendil-works/pi-coding-agent": "1.10.0",
+    "@earendil-works/pi-coding-agent": "1.12.0",
     "@types/node": "26.6.12",
     "typebox": "1.4.10",
     "typescript": "7.0.2"
